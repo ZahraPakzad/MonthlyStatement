@@ -1,0 +1,8 @@
+Date,Time,TimeZone,Name,Type,Status,Currency,Gross,Fee,Net,Transaction ID
+12/07/2026,10:00:00,Europe/Berlin,Netflix,PreApproved Payment Bill User Payment,Completed,EUR,-12.99,0.00,-12.99,PP-SAMPLE-001
+12/16/2026,11:00:00,Europe/Berlin,Shop Beispiel,Express Checkout Payment,Completed,EUR,-40.00,-1.50,-41.50,PP-SAMPLE-002
+12/17/2026,12:00:00,Europe/Berlin,Shop Beispiel,Refund,Completed,EUR,40.00,1.50,41.50,PP-SAMPLE-003
+12/18/2026,13:00:00,Europe/Berlin,Pending Shop,Express Checkout Payment,Pending,EUR,-25.00,0.00,-25.00,PP-SAMPLE-004
+12/19/2026,14:00:00,Europe/Berlin,Bankkonto Beispiel,Bank Deposit to PP Account,Completed,EUR,100.00,0.00,100.00,PP-SAMPLE-005
+12/20/2026,15:00:00,Europe/Berlin,Hotel Beispiel,General Authorization,Completed,EUR,-30.00,0.00,-30.00,PP-SAMPLE-006
+12/21/2026,16:00:00,Europe/Berlin,Freund Beispiel,General Payment,Completed,EUR,75.00,-2.00,73.00,PP-SAMPLE-007

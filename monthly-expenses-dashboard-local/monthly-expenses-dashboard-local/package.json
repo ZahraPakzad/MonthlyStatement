@@ -1,0 +1,11 @@
+{
+  "description": "Local dashboard combining Sparkasse and PayPal Excel/CSV exports plus Advanzia and Revolut PDF statements (Excel/CSV also supported) into a categorized monthly overview.",
+  "name": "monthly-expenses-dashboard-local",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node tests/run-tests.mjs"
+  },
+  "type": "module",
+  "version": "1.3.1"
+}

@@ -1,0 +1,10 @@
+Datum;Uhrzeit;Zeitzone;Beschreibung;Währung;Brutto;Entgelt;Netto;Guthaben;Transaktionscode;Absender E-Mail-Adresse;Name;Name der Bank;Bankkonto;Versand- und Bearbeitungsgebühr;Umsatzsteuer;Rechnungsnummer;Zugehöriger Transaktionscode
+04.11.2026;10:00:00;Europe/Berlin;Handyzahlung;EUR;-9,99;0,00;-9,99;90,01;DE-SAMPLE-001;;Handy Beispiel;;;;0,00;0,00;;
+05.11.2026;11:00:00;Europe/Berlin;Zahlung im Einzugsverfahren mit Zahlungsrechnung;EUR;-20,00;0,00;-20,00;70,01;DE-SAMPLE-002;;Shop Beispiel;;;;0,00;0,00;;
+06.11.2026;12:00:00;Europe/Berlin;Einzahlung;EUR;100,00;0,00;100,00;170,01;DE-SAMPLE-003;;Bankkonto Beispiel;Beispielbank;DE00 0000 0000 0000 0000 00;0,00;0,00;;
+07.11.2026;13:00:00;Europe/Berlin;Abbuchung auf Bankkonto;EUR;-50,00;0,00;-50,00;120,01;DE-SAMPLE-004;;Bankkonto Beispiel;Beispielbank;DE00 0000 0000 0000 0000 00;0,00;0,00;;
+08.11.2026;14:00:00;Europe/Berlin;Autorisierung;EUR;-30,00;0,00;-30,00;120,01;DE-SAMPLE-005;;Hotel Beispiel;;;;0,00;0,00;;
+09.11.2026;15:00:00;Europe/Berlin;Vormerkung;EUR;-15,00;0,00;-15,00;120,01;DE-SAMPLE-006;;Hotel Beispiel;;;;0,00;0,00;;
+10.11.2026;16:00:00;Europe/Berlin;Einbehaltung;EUR;-5,00;0,00;-5,00;120,01;DE-SAMPLE-007;;Marktplatz Beispiel;;;;0,00;0,00;;
+11.11.2026;17:00:00;Europe/Berlin;Express-Checkout-Zahlung;EUR;-40,00;-1,50;;78,51;DE-SAMPLE-008;;Shop Beispiel;;;;0,00;0,00;;
+12.11.2026;18:00:00;Europe/Berlin;Währungsumrechnung;EUR;-25,00;0,00;-25,00;53,51;DE-SAMPLE-009;;;;;;0,00;0,00;;

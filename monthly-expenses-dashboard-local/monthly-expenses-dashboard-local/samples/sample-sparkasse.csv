@@ -1,0 +1,9 @@
+Buchungstag;Valutadatum;Buchungstext;Verwendungszweck;Begünstigter/Zahlungspflichtiger;Betrag;Währung
+01.12.2026;01.12.2026;Gutschrift;Gehalt Dezember;Beispiel GmbH;3.200,00;EUR
+02.12.2026;02.12.2026;Lastschrift;Miete Dezember;Hausverwaltung Beispiel;-950,00;EUR
+03.12.2026;03.12.2026;Kartenzahlung;REWE Markt Berlin;REWE;-45,67;EUR
+05.12.2026;05.12.2026;Lastschrift;Kreditkartenabrechnung;Advanzia Bank;-300,00;EUR
+06.12.2026;06.12.2026;Überweisung;Aufladung;Revolut;-200,00;EUR
+07.12.2026;07.12.2026;Lastschrift;PAYPAL *NETFLIX;PayPal Europe;-12,99;EUR
+08.12.2026;08.12.2026;Lastschrift;Beitrag Dezember;Techniker Krankenkasse;-291,71;EUR
+10.12.2026;10.12.2026;Lastschrift;Monatskarte;BVG;-58,00;EUR

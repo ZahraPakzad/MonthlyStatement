@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monthly Expenses Dashboard (local)</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Monthly Expenses Dashboard</h1>
+      <p class="subtitle">Sparkasse · Advanzia · Revolut · PayPal — runs 100% locally, your data never leaves this computer.</p>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-backup-export" type="button">Export backup (JSON)</button>
+      <label class="button-like">
+        Import backup
+        <input id="input-backup-import" type="file" accept=".json,application/json" hidden>
+      </label>
+      <button id="btn-clear" type="button" class="danger">Clear all data</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="import-card">
+      <h2>Import an export</h2>
+      <p class="hint">
+        Pick the source (or leave “Auto-detect”), choose the file you downloaded
+        from your bank, and check the preview before anything is saved.
+        <strong>Advanzia and Revolut: PDF export/statement</strong> (Excel/CSV also work).
+        Sparkasse and PayPal: Excel (.xlsx) or CSV.
+        Try it first with the fake files in the <code>samples/</code> folder,
+        including <code>sample-advanzia-export.pdf</code> and <code>sample-revolut.pdf</code>.
+      </p>
+      <div class="import-controls">
+        <label>
+          Source
+          <select id="import-source">
+            <option value="auto">Auto-detect</option>
+            <option value="sparkasse">Sparkasse</option>
+            <option value="advanzia">Advanzia (PDF export/statement)</option>
+            <option value="revolut">Revolut (PDF statement)</option>
+            <option value="paypal">PayPal</option>
+          </select>
+        </label>
+        <label class="button-like primary">
+          Choose PDF / .xlsx / .csv file
+          <input id="input-import-file" type="file" accept=".pdf,.xlsx,.csv,application/pdf,text/csv" hidden>
+        </label>
+        <span id="import-status" class="hint" role="status"></span>
+      </div>
+      <div id="import-preview" hidden></div>
+      <div id="import-history"></div>
+    </section>
+
+    <section class="card">
+      <div class="month-nav">
+        <button id="month-prev" type="button" aria-label="Previous month">←</button>
+        <select id="month-select" aria-label="Month"></select>
+        <button id="month-next" type="button" aria-label="Next month">→</button>
+      </div>
+      <div id="empty-state" class="empty" hidden>
+        <p>No transactions yet. Import one of the sample files above to see how it works,
+           then import your real exports.</p>
+      </div>
+      <div id="overview">
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Income</span><span class="stat-value income" id="stat-income">–</span></div>
+          <div class="stat"><span class="stat-label">Expenses</span><span class="stat-value expense" id="stat-expenses">–</span></div>
+          <div class="stat"><span class="stat-label">Net</span><span class="stat-value" id="stat-net">–</span></div>
+          <div class="stat"><span class="stat-label">Internal transfers (excluded)</span><span class="stat-value muted" id="stat-internal">–</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3>Spending by category</h3>
+            <div id="category-chart"></div>
+          </div>
+          <div>
+            <h3>Per account</h3>
+            <div id="account-totals"></div>
+            <h3>Top merchants</h3>
+            <div id="top-merchants"></div>
+            <h3>Biggest expenses</h3>
+            <div id="biggest-expenses"></div>
+          </div>
+        </div>
+
+        <h3>Month by month</h3>
+        <div id="trend-chart"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Transactions</h2>
+      <div class="tx-controls">
+        <input id="tx-search" type="search" placeholder="Search description…">
+        <select id="tx-source-filter" aria-label="Filter by source">
+          <option value="">All sources</option>
+          <option value="sparkasse">Sparkasse</option>
+          <option value="advanzia">Advanzia</option>
+          <option value="revolut">Revolut</option>
+          <option value="paypal">PayPal</option>
+        </select>
+        <select id="tx-category-filter" aria-label="Filter by category"></select>
+        <label class="checkbox"><input id="tx-show-internal" type="checkbox"> Show internal transfers</label>
+        <label class="checkbox" title="When you recategorize a transaction, remember the merchant for future imports">
+          <input id="tx-teach-rule" type="checkbox" checked> Teach merchant rule
+        </label>
+        <button id="btn-csv-export" type="button">Export shown as CSV</button>
+      </div>
+      <p class="hint" id="tx-count"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Source</th><th>Description</th><th>Category</th><th class="num">Amount</th></tr>
+          </thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="hint">
+      Data is stored only in this browser’s localStorage. Export a JSON backup regularly.
+      Category rules live in <code>js/categories.js</code> — edit them freely.
+    </footer>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
