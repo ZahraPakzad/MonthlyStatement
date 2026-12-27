@@ -36,6 +36,7 @@ import { categorize, INTERNAL_KEYWORDS } from "./categories.js";
 
 // --- text helpers -----------------------------------------------------------
 
+// Simplify text (lowercase, no accents) so it is easy to compare.
 function norm(s) {
   return String(s ?? "").toLowerCase().replace(/ß/g, "ss")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -80,6 +81,7 @@ const MONTHS = {
   dec: 12, december: 12, dez: 12, dezember: 12,
 };
 
+// Build a YYYY-MM-DD date, or nothing if the date doesn't exist.
 function isoDate(year, month, day) {
   const dt = new Date(Date.UTC(year, month - 1, day));
   if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 ||
@@ -126,6 +128,7 @@ export function parseStatementDatePrefix(text, fallbackYear) {
   return null;
 }
 
+// Get the date at the start of a text.
 export function parseStatementDate(text, fallbackYear) {
   const parsed = parseStatementDatePrefix(text, fallbackYear);
   return parsed ? parsed.iso : null;
@@ -282,6 +285,7 @@ function matchHeader(line, source) {
   return { spans, boundaries };
 }
 
+// Decide which column each amount belongs to.
 function classifyTokens(tokens, columns) {
   for (const token of tokens) {
     let idx = columns.boundaries.findIndex((b) => token.xEnd <= b);
@@ -303,12 +307,14 @@ const SUMMARY_KEYWORDS = [
   "verfuegbarer betrag",
 ];
 
+// Check if a line is a balance or total, not a purchase.
 function isSummaryLine(text) {
   const t = norm(text);
   return SUMMARY_KEYWORDS.some((k) => t === k || t.startsWith(k + " ") ||
     t.startsWith(k + ":"));
 }
 
+// Check if a line is just a page number.
 function isFooterLine(text) {
   return /^(page|seite)\s+\d+(\s+(of|von)\s+\d+)?$/i.test(text.trim());
 }
@@ -392,6 +398,7 @@ const REVOLUT_INTERNAL_KEYWORDS = [
   "to pocket", "from pocket", "paypal",
 ];
 
+// Work out the amount and transfer status of a Revolut row.
 function interpretRevolut(description, tokens) {
   const out = tokens.filter((t) => t.column === "out");
   const incoming = tokens.filter((t) => t.column === "in");
@@ -419,6 +426,7 @@ const ADVANZIA_INTERNAL_KEYWORDS = [
   "revolut**",
 ];
 
+// Work out the amount and transfer status of an Advanzia row.
 function interpretAdvanzia(description, tokens, { exportLayout = false, bankCategory = "" } = {}) {
   const amountTokens = tokens.filter((t) => t.column === "amount");
   if (!amountTokens.length) return null;
@@ -445,6 +453,7 @@ function interpretAdvanzia(description, tokens, { exportLayout = false, bankCate
 
 // --- main entry points ------------------------------------------------------
 
+// Turn the pages of a PDF statement into transactions.
 function parseStatementPdf(pages, source, merchantRules) {
   const lines = groupPdfLines(pages);
   const fallbackYear = documentYear(lines);
@@ -530,10 +539,12 @@ function parseStatementPdf(pages, source, merchantRules) {
   return { transactions, skipped };
 }
 
+// Read a Revolut PDF statement.
 export function parseRevolutPdf(pages, merchantRules = {}) {
   return parseStatementPdf(pages, "revolut", merchantRules);
 }
 
+// Read an Advanzia PDF statement.
 export function parseAdvanziaPdf(pages, merchantRules = {}) {
   return parseStatementPdf(pages, "advanzia", merchantRules);
 }

@@ -14,6 +14,7 @@
 // top-left cell only. That covers bank/card exports, which are flat tables.
 // ---------------------------------------------------------------------------
 
+// Unpack one compressed file.
 async function inflateRaw(bytes) {
   const stream = new DecompressionStream("deflate-raw");
   const decompressed = new Blob([bytes]).stream().pipeThrough(stream);
@@ -62,6 +63,7 @@ async function unzip(arrayBuffer) {
   return files;
 }
 
+// Turn codes like &amp; back into normal characters.
 function decodeXmlEntities(s) {
   return s
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -80,6 +82,7 @@ function textRuns(fragment) {
   return out;
 }
 
+// Read the list of texts that spreadsheet cells point to.
 function parseSharedStrings(xml) {
   if (!xml) return [];
   const strings = [];
@@ -116,11 +119,13 @@ function parseDateStyles(xml) {
   return dateStyles;
 }
 
+// Turn Excel's day number into a date.
 export function excelSerialToDate(serial) {
   // Excel's epoch is 1899-12-30 (accounting for its fictional 1900 leap day).
   return new Date(Math.round((serial - 25569) * 86400 * 1000));
 }
 
+// Turn a cell name like "C5" into a column number.
 function columnIndex(cellRef) {
   const letters = cellRef.match(/^[A-Z]+/)[0];
   let idx = 0;
@@ -128,6 +133,7 @@ function columnIndex(cellRef) {
   return idx - 1;
 }
 
+// Read the first sheet of an Excel file into rows of cells.
 export async function parseXlsx(arrayBuffer) {
   const files = await unzip(arrayBuffer);
   const decoder = new TextDecoder();

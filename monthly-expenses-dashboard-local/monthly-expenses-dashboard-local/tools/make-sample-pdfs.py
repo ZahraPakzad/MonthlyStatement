@@ -19,11 +19,13 @@ SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 CHAR_W = 5.2
 
 
+# Prepare text so it can go inside a PDF.
 def esc(text: str) -> bytes:
     raw = text.encode("cp1252")  # WinAnsi: ä ö ü ß € all available
     return raw.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
 
 
+# Make the PDF command that writes text at a position.
 def text_op(x: float, y: float, text: str, size: int = 10, bold: bool = False,
             right_align: bool = False) -> bytes:
     if right_align:
@@ -34,10 +36,12 @@ def text_op(x: float, y: float, text: str, size: int = 10, bold: bool = False,
             b" Tm (" + esc(text) + b") Tj ET\n")
 
 
+# Put the pages together into a PDF file.
 def build_pdf(pages: list[bytes]) -> bytes:
     """Assemble a minimal multi-page PDF with FlateDecode content streams."""
     objects: list[bytes] = []
 
+    # Add one object to the PDF and return its number.
     def add(body: bytes) -> int:
         objects.append(body)
         return len(objects)  # 1-based object number
@@ -76,6 +80,7 @@ def build_pdf(pages: list[bytes]) -> bytes:
     return bytes(out)
 
 
+# Make the fake Revolut statement.
 def revolut_sample() -> bytes:
     # Columns: Date x=40, Description x=120, Money out right edge 400,
     # Money in right edge 470, Balance right edge 545.
@@ -93,6 +98,7 @@ def revolut_sample() -> bytes:
         ("08 Dec 2026", "BVG Monatskarte", "€58.00", "", "€338.31"),
     ]
 
+    # Draw the table's column titles.
     def header(y: float) -> bytes:
         return b"".join([
             text_op(40, y, "Date", bold=True),
@@ -102,6 +108,7 @@ def revolut_sample() -> bytes:
             text_op(545, y, "Balance", bold=True, right_align=True),
         ])
 
+    # Draw the table rows.
     def rows(rows, y):
         out = b""
         for date, desc, money_out, money_in, balance in rows:
@@ -138,6 +145,7 @@ def revolut_sample() -> bytes:
     return build_pdf([page1, page2])
 
 
+# Make the fake Advanzia statement.
 def advanzia_sample() -> bytes:
     # Columns: Buchungsdatum x=40, Beschreibung x=140, Betrag right edge 545.
     rows_p1 = [
@@ -152,6 +160,7 @@ def advanzia_sample() -> bytes:
         ("16.12.2026", "DB BAHN", "49,90"),
     ]
 
+    # Draw the table rows.
     def rows(rows, y):
         out = b""
         for date, desc, amount in rows:
@@ -189,6 +198,7 @@ def advanzia_sample() -> bytes:
     return build_pdf([page1, page2])
 
 
+# Make the fake Advanzia export.
 def advanzia_export_sample() -> bytes:
     # Advanzia's English transaction export layout:
     # Date x=20, Counterparty x=100, Description x=200, Category x=300,
@@ -217,6 +227,7 @@ def advanzia_export_sample() -> bytes:
         ("14.12.26", "Markt Beispiel", "Purchase", "grocery", "€ -10,00"),
     ]
 
+    # Draw one page of the export.
     def page(rows, page_num):
         out = b"".join([
             text_op(20, 790, "Hello Max Beispiel,"),

@@ -13,6 +13,7 @@ const EMPTY_STATE = {
   merchantRules: {},  // merchant keyword (lowercase) -> category, taught in UI
 };
 
+// Read the saved data from the browser, or start empty.
 export function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -29,15 +30,18 @@ export function loadState() {
   }
 }
 
+// Save the data in the browser.
 export function saveState(state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+// Delete all saved data.
 export function clearState() {
   localStorage.removeItem(STORAGE_KEY);
   return structuredClone(EMPTY_STATE);
 }
 
+// Turn the data into backup file text.
 export function exportBackup(state) {
   return JSON.stringify(
     { app: "monthly-expenses-dashboard-local", version: 1, exportedAt: new Date().toISOString(), ...state },
@@ -45,6 +49,7 @@ export function exportBackup(state) {
   );
 }
 
+// Read backup file text back into data.
 export function importBackup(text) {
   const parsed = JSON.parse(text);
   if (!Array.isArray(parsed.transactions) || !Array.isArray(parsed.imports)) {

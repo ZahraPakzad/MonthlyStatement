@@ -17,28 +17,36 @@ let state = loadState();
 let selectedMonth = null; // "YYYY-MM"
 let pendingImport = null; // { source, filename, fresh, duplicates, skipped }
 
+// Find an element on the page by its id.
 const $ = (id) => document.getElementById(id);
 const eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+// Show a number as euros.
 const fmt = (n) => eur.format(n);
+// Make text safe to put on the page, so it can't run as code.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Save the current data in the browser.
 function persist() { saveState(state); }
 
 // --- derived data -----------------------------------------------------------
 
+// List every month that has transactions, oldest first.
 function months() {
   return [...new Set(state.transactions.map((t) => t.date.slice(0, 7)))].sort();
 }
+// Get the transactions for one month.
 function monthTransactions(month) {
   return state.transactions.filter((t) => t.date.startsWith(month));
 }
+// Add up income, expenses and what's left, ignoring transfers between your own accounts.
 function totals(txs) {
   const counted = txs.filter((t) => !t.internal);
   const income = round2(counted.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0));
   const expenses = round2(counted.filter((t) => t.amount < 0).reduce((s, t) => s - t.amount, 0));
   return { income, expenses, net: round2(income - expenses) };
 }
+// Get the shop or person's name from a description.
 function merchantOf(tx) {
   // First chunk of the description, trimmed — good enough for grouping.
   return tx.description.split(" — ")[0].trim().slice(0, 48) || tx.description;
@@ -46,6 +54,7 @@ function merchantOf(tx) {
 
 // --- rendering --------------------------------------------------------------
 
+// Redraw the whole page.
 function render() {
   const allMonths = months();
   if (!selectedMonth || !allMonths.includes(selectedMonth)) {
@@ -67,12 +76,14 @@ function render() {
   renderTransactions();
 }
 
+// Turn "2026-12" into "December 2026".
 function monthLabel(yyyyMm) {
   const [y, m] = yyyyMm.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB",
     { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+// Draw the totals and charts for one month.
 function renderOverview(month, allMonths) {
   const txs = monthTransactions(month);
   const { income, expenses, net } = totals(txs);
@@ -147,6 +158,7 @@ function renderOverview(month, allMonths) {
     <p class="hint">Green = income, red = expenses, label = net for the month.</p>`;
 }
 
+// Show the list of imported files, each with an undo button.
 function renderImportHistory() {
   const el = $("import-history");
   if (!state.imports.length) { el.innerHTML = ""; return; }
@@ -161,6 +173,7 @@ function renderImportHistory() {
     btn.addEventListener("click", () => undoImport(btn.dataset.undoImport)));
 }
 
+// Get the transactions that match the search and filters.
 function filteredTransactions() {
   const query = $("tx-search").value.trim().toLowerCase();
   const source = $("tx-source-filter").value;
@@ -175,6 +188,7 @@ function filteredTransactions() {
     .sort((a, b) => b.date.localeCompare(a.date) || a.description.localeCompare(b.description));
 }
 
+// Draw the transactions table.
 function renderTransactions() {
   const txs = filteredTransactions();
   $("tx-count").textContent = selectedMonth
@@ -199,6 +213,7 @@ function renderTransactions() {
 
 // --- actions ----------------------------------------------------------------
 
+// Change a transaction's category, and remember the shop if that box is ticked.
 function recategorize(fingerprint, category) {
   const tx = state.transactions.find((t) => t.fingerprint === fingerprint);
   if (!tx) return;
@@ -222,6 +237,7 @@ function recategorize(fingerprint, category) {
   render();
 }
 
+// Remove everything that came from one imported file.
 function undoImport(importId) {
   const imp = state.imports.find((i) => i.id === importId);
   if (!imp) return;
@@ -232,6 +248,7 @@ function undoImport(importId) {
   render();
 }
 
+// Read the chosen file and prepare a preview. Nothing is saved yet.
 async function handleImportFile(file) {
   const status = $("import-status");
   status.textContent = `Reading ${file.name}…`;
@@ -273,6 +290,7 @@ async function handleImportFile(file) {
 
 // Import problems (including a PDF with zero readable transactions) are
 // shown in the preview area, so it is obvious nothing was saved.
+// Show why a file couldn't be imported.
 function renderPreviewError(filename, message) {
   const el = $("import-preview");
   el.hidden = false;
@@ -288,6 +306,7 @@ function renderPreviewError(filename, message) {
   });
 }
 
+// Show what will be imported, with confirm and cancel buttons.
 function renderPreview() {
   const el = $("import-preview");
   if (!pendingImport) { el.hidden = true; el.innerHTML = ""; return; }
@@ -335,6 +354,7 @@ function renderPreview() {
   });
 }
 
+// Save the previewed transactions.
 function confirmImport() {
   if (!pendingImport || !pendingImport.fresh.length) return;
   const importId = `imp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -356,6 +376,7 @@ function confirmImport() {
   $("import-status").textContent = "✅ Import saved. Tip: export a JSON backup now.";
 }
 
+// Make the browser save some text as a file.
 function download(filename, text, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
@@ -365,6 +386,7 @@ function download(filename, text, type = "application/json") {
   URL.revokeObjectURL(url);
 }
 
+// Save the transactions shown on screen as a spreadsheet file.
 function exportCsv() {
   const rows = [["date", "source", "description", "category", "amount_eur", "internal"]];
   for (const t of filteredTransactions()) {
@@ -376,6 +398,7 @@ function exportCsv() {
 
 // --- wiring -----------------------------------------------------------------
 
+// Set up buttons and menus when the page opens.
 function init() {
   const catFilter = $("tx-category-filter");
   catFilter.innerHTML = `<option value="">All categories</option>` +
@@ -423,6 +446,7 @@ function init() {
   render();
 }
 
+// Go to the previous or next month.
 function stepMonth(delta) {
   const all = months();
   const idx = all.indexOf(selectedMonth) + delta;

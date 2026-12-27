@@ -39,6 +39,7 @@ export const SOURCES = {
 
 // --- small helpers ----------------------------------------------------------
 
+// Simplify a column title so different spellings match.
 export function normalizeHeader(h) {
   return String(h ?? "")
     .toLowerCase()
@@ -111,16 +112,20 @@ export function parseDate(value, slashOrder = "DMY") {
   return Number.isNaN(parsed) ? null : toIsoDate(parsed);
 }
 
+// Turn a two-digit year like "26" into "2026".
 function expandYear(y) { return y.length === 2 ? "20" + y : y; }
+// Build a YYYY-MM-DD date, or nothing if the month or day is out of range.
 function iso(y, mo, d) {
   const dt = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
   if (dt.getUTCFullYear() !== Number(y) || dt.getUTCMonth() !== Number(mo) - 1) return null;
   return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
+// Turn a date object into YYYY-MM-DD.
 function toIsoDate(d) {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
+// Round to two decimal places (cents).
 export function round2(n) { return Math.round(n * 100) / 100; }
 
 // --- CSV --------------------------------------------------------------------
@@ -199,15 +204,18 @@ function findColumns(grid, fields, minMatches = 2) {
   return null;
 }
 
+// Get one value from a row by field name.
 function cell(row, columns, field) {
   const idx = columns[field];
   return idx === undefined ? null : row[idx];
 }
+// Get one value from a row as trimmed text.
 function textCell(row, columns, field) {
   const v = cell(row, columns, field);
   return v === null || v === undefined ? "" : String(v).trim();
 }
 
+// Build one transaction in the app's standard shape.
 export function makeTransaction(source, date, description, amount, internal, externalId, merchantRules, categoryHint = null) {
   const desc = description.replace(/\s+/g, " ").trim() || "(no description)";
   return {
@@ -223,6 +231,7 @@ export function makeTransaction(source, date, description, amount, internal, ext
   };
 }
 
+// Check if the text contains any of the words.
 export function containsAny(text, keywords) {
   // Normalize umlauts so "Währungsumrechnung" matches "wahrungsumrechnung"
   // and "Überweisung" matches "uberweisung", however the export spells it.
@@ -252,6 +261,7 @@ const SPARKASSE_OWN_TRANSFER_KEYWORDS = ["übertrag", "uebertrag", "umbuchung"];
 // Buchungstext values for account fees/closing charges.
 const SPARKASSE_FEE_KEYWORDS = ["entgeltabschluss", "abschluss", "entgelt"];
 
+// Read a Sparkasse export.
 export function parseSparkasse(grid, merchantRules = {}) {
   const found = findColumns(grid, {
     date: ["buchungstag", "buchungsdatum", "valutadatum", "datum", "date", "bookingdate"],
@@ -317,6 +327,7 @@ export const ADVANZIA_PAYMENT_KEYWORDS = [
   "überweisung erhalten",
 ];
 
+// Read an Advanzia card export.
 export function parseAdvanzia(grid, merchantRules = {}) {
   const found = findColumns(grid, {
     date: ["datum", "date", "buchungsdatum", "transaktionsdatum", "belegdatum"],
@@ -359,6 +370,7 @@ export function parseAdvanzia(grid, merchantRules = {}) {
 // is charged on top, so the real amount is Amount − Fee. Only COMPLETED
 // rows count. TOPUP and EXCHANGE rows are internal transfers.
 
+// Read a Revolut export.
 export function parseRevolut(grid, merchantRules = {}) {
   const found = findColumns(grid, {
     type: ["type", "typ"],
@@ -433,6 +445,7 @@ const PAYPAL_SKIP_TYPE_KEYWORDS = [
 ];
 const PAYPAL_OK_STATUS = ["completed", "abgeschlossen", "complete", "erledigt"];
 
+// Read a PayPal export.
 export function parsePaypal(grid, merchantRules = {}) {
   const found = findColumns(grid, {
     date: ["date", "datum"],

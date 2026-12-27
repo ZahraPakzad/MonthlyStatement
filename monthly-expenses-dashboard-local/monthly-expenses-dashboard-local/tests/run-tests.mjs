@@ -39,10 +39,12 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let passed = 0, failed = 0;
+// Record one test as passed or failed.
 function check(name, condition, detail = "") {
   if (condition) { passed++; console.log(`  ✓ ${name}`); }
   else { failed++; console.log(`  ✗ ${name} ${detail}`); }
 }
+// Test that two values are the same.
 function eq(name, actual, expected) {
   check(name, actual === expected, `(got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)})`);
 }
@@ -88,6 +90,7 @@ eq("date range start", summary.dateFrom, "2026-12-01");
 eq("date range end", summary.dateTo, "2026-12-21");
 
 console.log("Categorization");
+// Find a sample transaction by part of its description.
 const byDesc = (frag) => all.find((t) => t.description.toLowerCase().includes(frag));
 eq("salary -> Income", byDesc("gehalt").category, "Income");
 eq("rent -> Rent & Housing", byDesc("miete").category, "Rent & Housing");
@@ -216,6 +219,7 @@ eq("camt internal (Advanzia/Revolut/PayPal/Übertrag/Umbuchung)",
   camtSummary.internalCount, 5);
 eq("camt date range start (DD.MM.YY)", camtSummary.dateFrom, "2026-12-01");
 eq("camt date range end", camtSummary.dateTo, "2026-12-13");
+// Find a Sparkasse CAMT transaction by part of its description.
 const camtTx = (frag) => camt.transactions.find((t) => t.description.includes(frag));
 check("camt payee column is in the description",
   camt.transactions.every((t) => t.description.length > 0) &&
@@ -254,6 +258,7 @@ eq("German month name", parseStatementDate("1. Dez 2026"), "2026-12-01");
 eq("date without year uses fallback", parseStatementDate("01.12.", 2026), "2026-12-01");
 eq("not a date", parseStatementDate("Spotify"), null);
 
+// Read one of the sample PDF files.
 async function parseSamplePdf(path) {
   const buf = readFileSync(join(root, path));
   const pages = await extractPdfPages(
@@ -299,8 +304,10 @@ eq("advanzia pdf second page without header parsed",
   advanziaPdf.result.transactions.find((t) => t.description.includes("DB BAHN")).amount, -49.90);
 
 // Positioned-text fixture helpers (also used by the layout fixtures below).
+// Make a fake piece of PDF text at a position.
 const item = (str, x, y, width = str.length * 5.5) =>
   ({ str, x, y, width, height: 10 });
+// Make fake PDF text that ends at a position.
 const rightItem = (str, xEnd, y) => item(str, xEnd - str.length * 5.5, y);
 
 console.log("Advanzia export PDF sample (English signed-amount layout)");
@@ -317,6 +324,7 @@ eq("advanzia export pdf internal (Einzahlung + Revolut + PayPal funding)",
   advExportSummary.internalCount, 3);
 eq("advanzia export pdf date range start", advExportSummary.dateFrom, "2026-12-02");
 eq("advanzia export pdf date range end", advExportSummary.dateTo, "2026-12-14");
+// Find a transaction in the Advanzia export sample.
 const exportTx = (frag) =>
   advanziaExportPdf.result.transactions.find((t) => t.description.includes(frag));
 eq("advanzia export purchase stays negative", exportTx("Markt Beispiel").amount, -45.67);

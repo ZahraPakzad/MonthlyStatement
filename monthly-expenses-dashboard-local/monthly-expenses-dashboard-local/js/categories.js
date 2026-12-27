@@ -121,6 +121,7 @@ export const INTERNAL_KEYWORDS = [
   "top up by",
 ];
 
+// Pick a category for a transaction.
 export function categorize(description, amount, merchantRules = {}, hintCategory = null) {
   const text = (description || "").toLowerCase();
 
