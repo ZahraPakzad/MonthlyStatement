@@ -190,6 +190,20 @@ PDF top-ups/exchanges and the Advanzia repayment), deduplication on
 re-import, German formats and layouts, PayPal pending/refund handling,
 and that a PDF with no readable transactions fails with a clear error.
 
+## Security
+
+- **Local only:** start the server with `--bind 127.0.0.1` so that other
+  devices on your network cannot reach the files in this folder.
+- **Backups:** every value is checked on import, and a damaged or changed
+  file is rejected. Still, only load backups you made yourself.
+- **CSV export:** text that a spreadsheet could run as a formula gets a `'`
+  in front, so it stays plain text.
+- **Scripts:** a Content-Security-Policy in `index.html` only lets the app's
+  own script files run.
+- **Not encrypted:** data in the browser and in JSON backups is stored as
+  plain text. Keep backups somewhere private, and never commit real bank
+  statements or backups to git.
+
 ## Limitations
 
 - Amounts are treated as EUR; there is no currency conversion. If an
