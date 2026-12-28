@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 
 import { CATEGORIES } from "./categories.js";
-import { SOURCES, parseCsv, decodeCsvBytes, parseImport, splitDuplicates, summarize, round2 } from "./parsers.js";
+import { SOURCES, parseCsv, decodeCsvBytes, parseImport, splitDuplicates, summarize, round2, csvText } from "./parsers.js";
 import { parseXlsx } from "./xlsx.js";
 import { extractPdfPages } from "./pdf.js";
 import { parsePdfImport } from "./pdf-statements.js";
@@ -63,7 +63,7 @@ function render() {
 
   const select = $("month-select");
   select.innerHTML = allMonths.map((m) =>
-    `<option value="${m}" ${m === selectedMonth ? "selected" : ""}>${monthLabel(m)}</option>`).join("");
+    `<option value="${esc(m)}" ${m === selectedMonth ? "selected" : ""}>${esc(monthLabel(m))}</option>`).join("");
   $("month-prev").disabled = !selectedMonth || allMonths.indexOf(selectedMonth) === 0;
   $("month-next").disabled = !selectedMonth || allMonths.indexOf(selectedMonth) === allMonths.length - 1;
 
@@ -147,12 +147,12 @@ function renderOverview(month, allMonths) {
   const trend = allMonths.map((m) => ({ month: m, ...totals(monthTransactions(m)) }));
   const maxTrend = Math.max(1, ...trend.flatMap((t) => [t.income, t.expenses]));
   $("trend-chart").innerHTML = `<div class="trend">${trend.map((t) => `
-    <div class="trend-month" title="${monthLabel(t.month)}: in ${fmt(t.income)}, out ${fmt(t.expenses)}">
+    <div class="trend-month" title="${esc(monthLabel(t.month))}: in ${fmt(t.income)}, out ${fmt(t.expenses)}">
       <div class="trend-bars">
         <div class="trend-bar income" style="height:${t.income / maxTrend * 120}px"></div>
         <div class="trend-bar expense" style="height:${t.expenses / maxTrend * 120}px"></div>
       </div>
-      <span class="trend-label">${t.month}</span>
+      <span class="trend-label">${esc(t.month)}</span>
       <span class="trend-net ${t.net >= 0 ? "positive" : "negative"}">${t.net >= 0 ? "+" : ""}${fmt(t.net)}</span>
     </div>`).join("")}</div>
     <p class="hint">Green = income, red = expenses, label = net for the month.</p>`;
@@ -165,7 +165,7 @@ function renderImportHistory() {
   el.innerHTML = `<h3>Imports</h3>` + [...state.imports].reverse().map((imp) => `
     <div class="import-history-item">
       <span><span class="badge">${esc(SOURCES[imp.source] || imp.source)}</span>
-        ${esc(imp.filename)} · ${imp.count} transactions ·
+        ${esc(imp.filename)} · ${esc(imp.count)} transactions ·
         ${esc(new Date(imp.importedAt).toLocaleString("de-DE"))}</span>
       <button type="button" class="danger" data-undo-import="${esc(imp.id)}">Undo import</button>
     </div>`).join("");
@@ -390,7 +390,8 @@ function download(filename, text, type = "application/json") {
 function exportCsv() {
   const rows = [["date", "source", "description", "category", "amount_eur", "internal"]];
   for (const t of filteredTransactions()) {
-    rows.push([t.date, t.source, t.description, t.category, t.amount.toFixed(2), t.internal]);
+    rows.push([t.date, csvText(t.source), csvText(t.description), csvText(t.category),
+      t.amount.toFixed(2), t.internal]);
   }
   const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   download(`transactions-${selectedMonth || "all"}.csv`, csv, "text/csv");

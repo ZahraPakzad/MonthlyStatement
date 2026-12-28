@@ -16,7 +16,7 @@ from python.org) — or any other static file server. From this folder:
 
 ```bash
 cd monthly-expenses-dashboard-local
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Then open <http://localhost:8000> in your browser. Stop the server with
@@ -24,10 +24,13 @@ Then open <http://localhost:8000> in your browser. Stop the server with
 page does **not** work reliably because browsers block ES modules there —
 use the local server.)
 
+The `127.0.0.1` part means only this computer can connect. Without it, other
+devices on your network could download the files in this folder.
+
 Alternatives if you have Node.js:
 
 ```bash
-npx serve .        # or: npm start  (uses python3, see package.json)
+npx serve -l tcp://127.0.0.1:8000 .   # or: npm start  (uses python3, see package.json)
 ```
 
 ## Try it with sample data first

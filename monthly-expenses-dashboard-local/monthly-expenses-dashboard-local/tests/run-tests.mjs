@@ -28,10 +28,11 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
   parseCsv, decodeCsvBytes, parseImport, splitDuplicates, summarize,
-  parseAmount, parseDate, detectSource, normalizeHeader,
+  parseAmount, parseDate, detectSource, normalizeHeader, csvText,
 } from "../js/parsers.js";
 import { parseXlsx } from "../js/xlsx.js";
 import { categorize } from "../js/categories.js";
+import { exportBackup, importBackup } from "../js/store.js";
 import { extractPdfPages } from "../js/pdf.js";
 import {
   parsePdfImport, detectPdfSource, parseStatementDate,
@@ -442,6 +443,29 @@ try { parsePdfImport(revolutPdf.pages, "sparkasse"); }
 catch (err) { sparkasseError = err.message; }
 check("Sparkasse PDF explains CSV/XLSX instead",
   /PDF import is supported for Advanzia and Revolut/.test(sparkasseError), sparkasseError);
+
+console.log("Security: backup checks and CSV export");
+const goodTx = { source: "revolut", date: "2026-12-01", description: "Cafe", amount: -3.5,
+  category: "Eating Out", internal: false, fingerprint: "a", importId: "i1" };
+const goodImport = { id: "i1", source: "revolut", filename: "a.csv",
+  importedAt: "2026-12-02T10:00:00.000Z", count: 1 };
+// Check whether a backup holding this transaction and import is accepted.
+const loads = (tx, imp) => {
+  try {
+    importBackup(exportBackup({ transactions: [tx], imports: [imp], merchantRules: {} }));
+    return true;
+  } catch { return false; }
+};
+check("valid backup loads", loads(goodTx, goodImport));
+check("backup with HTML in count is rejected",
+  !loads(goodTx, { ...goodImport, count: "<img src=x onerror=alert(1)>" }));
+check("backup with bad date is rejected", !loads({ ...goodTx, date: "<b>" }, goodImport));
+check("backup with text amount is rejected", !loads({ ...goodTx, amount: "5" }, goodImport));
+eq("formula becomes plain text", csvText("=1+1"), "'=1+1");
+eq("leading + is made plain text", csvText("+1+1"), "'+1+1");
+eq("leading - is made plain text", csvText("-1+1"), "'-1+1");
+eq("leading @ is made plain text", csvText("@SUM(1,1)"), "'@SUM(1,1)");
+eq("normal text is unchanged", csvText("REWE Berlin"), "REWE Berlin");
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

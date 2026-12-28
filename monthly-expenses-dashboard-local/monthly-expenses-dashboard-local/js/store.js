@@ -49,16 +49,41 @@ export function exportBackup(state) {
   );
 }
 
+// A backup file can be edited by anyone who handles it, so every value is
+// checked before the app trusts it.
+
+// Check that a value is a plain object (not a list or empty).
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+// Check that a value is text.
+const isText = (v) => typeof v === "string";
+
+// Check that a saved transaction has the right kind of value in each field.
+function isValidTransaction(t) {
+  return isObject(t) &&
+    isText(t.date) && /^\d{3,6}-\d{2}-\d{2}$/.test(t.date) &&
+    Number.isFinite(t.amount) &&
+    typeof t.internal === "boolean" &&
+    [t.source, t.description, t.category, t.fingerprint].every(isText);
+}
+
+// Check that a saved import record has the right kind of value in each field.
+function isValidImport(i) {
+  return isObject(i) &&
+    Number.isInteger(i.count) && i.count >= 0 &&
+    [i.id, i.source, i.filename, i.importedAt].every(isText);
+}
+
 // Read backup file text back into data.
 export function importBackup(text) {
   const parsed = JSON.parse(text);
-  if (!Array.isArray(parsed.transactions) || !Array.isArray(parsed.imports)) {
+  if (!Array.isArray(parsed?.transactions) || !Array.isArray(parsed.imports)) {
     throw new Error("This does not look like a dashboard backup file.");
   }
-  return {
-    transactions: parsed.transactions,
-    imports: parsed.imports,
-    merchantRules: parsed.merchantRules && typeof parsed.merchantRules === "object"
-      ? parsed.merchantRules : {},
-  };
+  const merchantRules = isObject(parsed.merchantRules) ? parsed.merchantRules : {};
+  if (!parsed.transactions.every(isValidTransaction) ||
+      !parsed.imports.every(isValidImport) ||
+      !Object.values(merchantRules).every(isText)) {
+    throw new Error("This backup file is damaged or has been changed. Nothing was loaded.");
+  }
+  return { transactions: parsed.transactions, imports: parsed.imports, merchantRules };
 }

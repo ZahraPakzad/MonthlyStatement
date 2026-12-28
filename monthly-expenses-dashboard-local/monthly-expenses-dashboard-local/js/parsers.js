@@ -128,6 +128,13 @@ function toIsoDate(d) {
 // Round to two decimal places (cents).
 export function round2(n) { return Math.round(n * 100) / 100; }
 
+// Put ' in front of text that Excel would run as a formula. Descriptions come
+// from other people (e.g. a bank transfer's message), so they can't be trusted.
+export function csvText(value) {
+  const s = String(value ?? "");
+  return /^[=+\-@\t\r\n]/.test(s) ? `'${s}` : s;
+}
+
 // --- CSV --------------------------------------------------------------------
 
 // Decode CSV file bytes to text. Most exports are UTF-8, but German banks
